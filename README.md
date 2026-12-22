@@ -9,14 +9,15 @@ A completely free IELTS preparation site available in **both Bangla and English*
 ## যা যা আছে / What's inside
 
 - **Roadmap** — Foundation → Band 6 → 7 → 8, ১২ সপ্তাহের study plan, প্রতিদিনের routine
-- **Lessons** — Listening, Reading, Writing, Speaking: প্রতিটি question type-এর কৌশল, সাধারণ ভুল, band ব্যাখ্যা
-- **Vocabulary** — ৩০০+ শব্দ topic অনুযায়ী, বাংলা ও ইংরেজি অর্থ, উদাহরণ, collocation, flashcard + spaced repetition
-- **Grammar** — ১৪টি lesson, ব্যাখ্যা ও উত্তরসহ exercise
-- **Listening** — section-ভিত্তিক practice, ব্রাউজারের TTS অডিও (গতি নিয়ন্ত্রণসহ), transcript ও ব্যাখ্যা
-- **Reading** — Academic passage, timer, True/False/Not Given, matching headings ইত্যাদি, প্রতিটি উত্তরের ব্যাখ্যা
-- **Writing** — Task 1 (chart/table/process/letter) ও Task 2-এর সব ধরন, timer, word count, কাঠামো গাইড, checklist, Band 8 model answer ও বিশ্লেষণ, heuristic feedback
-- **Speaking** — Part 1/2/3, cue card, timer, নিজের উত্তর record করে শোনা, নমুনা উত্তর ও বিশ্লেষণ
-- **Full Mock Exams** — ৩টি পূর্ণ mock: Listening ৪০ + Reading ৪০ প্রশ্ন, Writing ২ task, Speaking ৩ part, সময় ধরে, শেষে overall band
+- **Lessons** — Listening, Reading, Writing, Speaking: প্রতি module-এ ৯টি করে মোট ৩৬টি lesson, প্রতিটি question type-এর কৌশল, সাধারণ ভুল, band ব্যাখ্যা
+- **Vocabulary** — ৫১১টি শব্দ topic অনুযায়ী, বাংলা ও ইংরেজি অর্থ, উদাহরণ, collocation, flashcard + spaced repetition
+- **Grammar** — ২৫টি lesson, ১২৫টি exercise ব্যাখ্যা ও উত্তরসহ
+- **Listening** — ৪৬টি section, ৪৬০টি প্রশ্ন; ব্রাউজারের TTS অডিও (গতি নিয়ন্ত্রণসহ), transcript ও ব্যাখ্যা
+- **Reading** — ৩৬টি Academic passage, ৪৬০টি প্রশ্ন, timer, True/False/Not Given, matching headings ইত্যাদি, প্রতিটি উত্তরের ব্যাখ্যা
+- **Writing** — ২৪টি prompt: Task 1 (chart/table/process/map/letter) ও Task 2-এর সব ধরন, timer, word count, কাঠামো গাইড, checklist, Band 8 model answer ও বিশ্লেষণ, heuristic feedback
+- **Speaking** — ৪৮টি topic (Part 1/2/3), cue card, timer, নিজের উত্তর record করে শোনা, নমুনা উত্তর ও বিশ্লেষণ
+- **Full Mock Exams** — ৬টি পূর্ণ mock: Listening ৪০ + Reading ৪০ প্রশ্ন, Writing ২ task, Speaking ৩ part, সময় ধরে, শেষে overall band
+- **Solved Question Papers (আগের প্রশ্নপত্র সমাধান)** — ৪টি পূর্ণ প্রশ্নপত্র past-paper ধাঁচে মৌলিকভাবে লেখা (আসল Cambridge প্রশ্ন কপিরাইটযুক্ত বলে হুবহু তোলা হয়নি); নিজে solve করে score অথবা ধাপে ধাপে solution — প্রতিটি উত্তরের ব্যাখ্যা, ফাঁদ ও keyword-paraphraseসহ। অফিসিয়াল ফ্রি sample test-এর লিংক (IELTS.org, British Council, IDP) module-এ দেওয়া আছে
 - **Band Calculator** — আসল rounding নিয়মে overall band, raw score রূপান্তর টেবিল
 
 পরীক্ষার উপাদান (passage, প্রশ্ন, model answer, cue card) ইংরেজিতে, কারণ আসল পরীক্ষা ইংরেজিতে; কিন্তু সব ব্যাখ্যা, lesson ও নির্দেশনা বাংলা ও English দুই ভাষাতেই আছে।
@@ -25,7 +26,7 @@ A completely free IELTS preparation site available in **both Bangla and English*
 
 - Static site: HTML, CSS, vanilla JavaScript — কোনো সার্ভার বা ডেটাবেস নেই
 - অগ্রগতি (score history, streak, flashcard, খসড়া) শুধু ব্রাউজারের `localStorage`-এ থাকে
-- ডেটা আলাদা ফাইলে: `data/reading.js`, `data/listening.js`, `data/study.js`, `data/lessons.js`
+- ডেটা আলাদা ফাইলে: `data/reading.js`, `data/listening.js`, `data/study.js`, `data/lessons.js` এবং সম্প্রসারণের `data/expansion-*.js` (mocks, papers-a, papers-b, study, lessons)
 - ডেটা যাচাই: `node test/validate.js`
 - চালাতে: ফোল্ডার extract করে `index.html` খুললেই চলবে, অথবা যেকোনো static server-এ রাখুন
 

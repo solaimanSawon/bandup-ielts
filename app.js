@@ -10,13 +10,13 @@ const bnNum=n=>LANG==="bn"?String(n).replace(/\d/g,d=>"০১২৩৪৫৬৭�
 /* ---------- i18n for static chrome ---------- */
 const CHROME={
  bn:{nav:["রোডম্যাপ","লেসন","শব্দভান্ডার","ব্যাকরণ","প্র্যাকটিস","পূর্ণ Mock","আরও ▾"],
-  drop:["শ্রবণ (Listening) প্র্যাকটিস","পঠন (Reading) প্র্যাকটিস","লিখন (Writing) প্র্যাকটিস","কথন (Speaking) প্র্যাকটিস","Band হিসাবযন্ত্র","তথ্যসূত্র ও দাবিত্যাগ"],
-  drawer:["হোম","রোডম্যাপ","লেসন","শব্দভান্ডার","ব্যাকরণ","প্র্যাকটিস লাইব্রেরি","পূর্ণ Mock Exam","শ্রবণ (Listening)","পঠন (Reading)","লিখন (Writing)","কথন (Speaking)","Band হিসাবযন্ত্র","তথ্যসূত্র ও দাবিত্যাগ"],
+  drop:["আগের প্রশ্নপত্র সমাধান (Solved Papers)","শ্রবণ (Listening) প্র্যাকটিস","পঠন (Reading) প্র্যাকটিস","লিখন (Writing) প্র্যাকটিস","কথন (Speaking) প্র্যাকটিস","Band হিসাবযন্ত্র","তথ্যসূত্র ও দাবিত্যাগ"],
+  drawer:["হোম","রোডম্যাপ","লেসন","শব্দভান্ডার","ব্যাকরণ","প্র্যাকটিস লাইব্রেরি","পূর্ণ Mock Exam","আগের প্রশ্নপত্র সমাধান","শ্রবণ (Listening)","পঠন (Reading)","লিখন (Writing)","কথন (Speaking)","Band হিসাবযন্ত্র","তথ্যসূত্র ও দাবিত্যাগ"],
   foot1:"<strong>BandUp IELTS</strong> — বাংলায় IELTS শেখার ফ্রি সাইট। লগইন নেই, সীমাহীন প্র্যাকটিস। আপনার অগ্রগতি শুধু এই ব্রাউজারেই সংরক্ষিত থাকে (localStorage)।",
   foot2:'BandUp IELTS একটি স্বতন্ত্র পড়াশোনার মাধ্যম। এটি <strong>IELTS, British Council, IDP বা Cambridge-এর সঙ্গে যুক্ত নয়</strong>। এখানকার সব প্র্যাকটিস উপাদান মৌলিকভাবে তৈরি। <a href="#/references">তথ্যসূত্র ও দাবিত্যাগ</a>'},
  en:{nav:["Roadmap","Lessons","Vocabulary","Grammar","Practice","Full Mocks","More ▾"],
-  drop:["Listening practice","Reading practice","Writing practice","Speaking practice","Band calculator","References & disclaimer"],
-  drawer:["Home","Roadmap","Lessons","Vocabulary","Grammar","Practice library","Full mock exams","Listening","Reading","Writing","Speaking","Band calculator","References & disclaimer"],
+  drop:["Solved question papers","Listening practice","Reading practice","Writing practice","Speaking practice","Band calculator","References & disclaimer"],
+  drawer:["Home","Roadmap","Lessons","Vocabulary","Grammar","Practice library","Full mock exams","Solved question papers","Listening","Reading","Writing","Speaking","Band calculator","References & disclaimer"],
   foot1:"<strong>BandUp IELTS</strong> — learn IELTS in Bangla and English, completely free. No login, unlimited practice. Your progress is saved only in this browser (localStorage).",
   foot2:'BandUp IELTS is an independent study tool. It is <strong>not affiliated with IELTS, the British Council, IDP or Cambridge</strong>. All practice material here is original. <a href="#/references">References & disclaimer</a>'}
 };
@@ -75,12 +75,19 @@ function startCountdown(el,seconds,onEnd){
 const READING=window.DATA_READING||[], LISTENING=window.DATA_LISTENING||[];
 const VOCAB=window.DATA_VOCAB||[], GRAMMAR=window.DATA_GRAMMAR||[];
 const WRITING=window.DATA_WRITING||[], SPEAKING=window.DATA_SPEAKING||[];
+const MOCK_COUNT=6,PAPER_COUNT=4;
 const isMockId=id=>/^[LR]M\d/.test(id);
+const isPaperId=id=>/^[LR]SP\d/.test(id);
 const mockListening=n=>[1,2,3,4].map(s=>LISTENING.find(x=>x.id===`LM${n}S${s}`)).filter(Boolean);
 const mockReading=n=>[1,2,3].map(s=>READING.find(x=>x.id===`RM${n}P${s}`)).filter(Boolean);
 function mockWriting(n){const t1=WRITING.filter(w=>w.kind==="task1-academic"),t2=WRITING.filter(w=>w.kind==="task2");
   return[t1[(n-1)%t1.length],t2[(n-1)%t2.length]].filter(Boolean);}
 function mockSpeaking(n){return[1,2,3].map(p=>{const arr=SPEAKING.filter(s=>s.part===p);return arr[(n-1)%arr.length];}).filter(Boolean);}
+const paperListening=n=>[1,2,3,4].map(s=>LISTENING.find(x=>x.id===`LSP${n}S${s}`)).filter(Boolean);
+const paperReading=n=>[1,2,3].map(s=>READING.find(x=>x.id===`RSP${n}P${s}`)).filter(Boolean);
+function paperWriting(n){const t1=WRITING.filter(w=>w.kind==="task1-academic"),t2=WRITING.filter(w=>w.kind==="task2");
+  return[t1[(n+5)%t1.length],t2[(n+5)%t2.length]].filter(Boolean);}
+function paperSpeaking(n){return[1,2,3].map(p=>{const arr=SPEAKING.filter(s=>s.part===p);return arr[(n+5)%arr.length];}).filter(Boolean);}
 
 /* ---------- question rendering / scoring ---------- */
 function norm(s){return String(s||"").trim().toLowerCase().replace(/\s+/g," ").replace(/[.,]$/,"");}
@@ -125,7 +132,9 @@ function revealAnswers(sets,answers,prefix){
     const explain=LANG==="bn"?(q.explain_bn||q.explain||""):(q.explain_en||q.explain||"");
     slot.innerHTML=`<div class="explain"><span class="verdict ${ok?"ok":"bad"}">${ok?L("✓ সঠিক","✓ Correct"):L("✗ ভুল","✗ Incorrect")}</span>
       ${ok?"":` · ${L("আপনার উত্তর","Your answer")}: <strong>${esc(answers[q.id]||L("(খালি)","(blank)"))}</strong> · ${L("সঠিক উত্তর","Correct answer")}: <strong>${esc(q.answer)}</strong>`}
-      <div style="margin-top:6px">${esc(explain)}</div></div>`;
+      <div style="margin-top:6px">${esc(explain)}</div>
+      ${q.keyword?`<div class="small" style="margin-top:6px">🔑 ${L("মূল শব্দ ও paraphrase","Keyword & paraphrase")}: <span class="en">${esc(q.keyword)}</span></div>`:""}
+      ${(LANG==="bn"?q.trap_bn:q.trap_en)?`<div class="small" style="margin-top:4px">⚠️ ${L("ফাঁদ","Trap")}: ${esc(LANG==="bn"?q.trap_bn:q.trap_en)}</div>`:""}</div>`;
     card.querySelectorAll("input,select").forEach(el=>el.disabled=true);
   }));
 }
@@ -171,7 +180,9 @@ function counts(){
     listening:LISTENING.length,reading:READING.length,
     writing:WRITING.length,speaking:SPEAKING.length,
     lq:LISTENING.reduce((a,s)=>a+s.questions.length,0),
-    rq:READING.reduce((a,s)=>a+s.questions.length,0)};
+    rq:READING.reduce((a,s)=>a+s.questions.length,0),
+    mocks:MOCK_COUNT,papers:PAPER_COUNT,
+    lessons:Object.values(window.DATA_LESSONS||{}).reduce((a,m)=>a+((m.bn&&m.bn.types.length)||0),0)};
 }
 function pageHome(){
   const c=counts(), known=Object.values(store.vocab).filter(v=>v.known).length;
@@ -191,12 +202,12 @@ function pageHome(){
   return `<section class="hero">
     <p class="kicker">${L("বাংলা ও English — দুই ভাষাতেই শিখুন · ১০০% ফ্রি · লগইন নেই · সীমাহীন","Learn in Bangla and English · 100% free · No login · Unlimited")}</p>
     <h1>${L("Beginner থেকে IELTS Band 8","From beginner to IELTS Band 8")}</h1>
-    <p class="lead">${L("অন্য সাইটে বেশিরভাগ জিনিস paid, নয়তো ফ্রিতে মাত্র একটি lesson বা exam। এখানে সবকিছু ফ্রি ও সীমাহীন: ধাপভিত্তিক roadmap, চার module-এর lesson, শব্দভান্ডার ও ব্যাকরণ, সব দক্ষতার প্র্যাকটিস, আর ৩টি পূর্ণ timed mock exam — প্রতিটি উত্তরের ব্যাখ্যাসহ।","Most sites charge money or give only one free lesson or exam. Here everything is free and unlimited: a step-by-step roadmap, lessons for all four modules, vocabulary and grammar, practice for every skill, and 3 full timed mock exams — with explanations for every answer.")}</p>
+    <p class="lead">${L("অন্য সাইটে বেশিরভাগ জিনিস paid, নয়তো ফ্রিতে মাত্র একটি lesson বা exam। এখানে সবকিছু ফ্রি ও সীমাহীন: ধাপভিত্তিক roadmap, চার module-এর lesson, শব্দভান্ডার ও ব্যাকরণ, সব দক্ষতার প্র্যাকটিস, আর ${bnNum(c.mocks)}টি পূর্ণ timed mock exam ও ${bnNum(c.papers)}টি সমাধানসহ প্রশ্নপত্র — প্রতিটি উত্তরের ব্যাখ্যাসহ।","Most sites charge money or give only one free lesson or exam. Here everything is free and unlimited: a step-by-step roadmap, lessons for all four modules, vocabulary and grammar, practice for every skill, and ${c.mocks} full timed mock exams plus ${c.papers} solved question papers — with explanations for every answer.")}</p>
     <p><a class="btn" href="#/roadmap">${L("রোডম্যাপ দিয়ে শুরু করুন","Start with the roadmap")}</a>
        <a class="btn ghost" href="#/mocks">${L("পূর্ণ Mock Exam দিন","Take a full mock exam")}</a></p>
   </section>
   <div class="stat-row">
-    <div class="stat"><div class="num">3</div><div class="lbl">${L("পূর্ণ Mock Exam (প্রতিটিতে Listening ৪০ + Reading ৪০ প্রশ্ন)","Full mocks (Listening 40 + Reading 40 questions each)")}</div></div>
+    <div class="stat"><div class="num">${bnNum(c.mocks)}+${bnNum(c.papers)}</div><div class="lbl">${L("পূর্ণ Mock Exam ও সমাধানসহ প্রশ্নপত্র (প্রতিটিতে Listening ৪০ + Reading ৪০)","Full mocks & solved papers (Listening 40 + Reading 40 each)")}</div></div>
     <div class="stat"><div class="num">${bnNum(c.lq+c.rq)}</div><div class="lbl">${L("Listening + Reading প্রশ্ন, ব্যাখ্যাসহ","Listening + Reading questions with explanations")}</div></div>
     <div class="stat"><div class="num">${bnNum(c.vocab)}</div><div class="lbl">${L("শব্দের flashcard, বাংলা অর্থসহ","Vocabulary flashcards with Bangla meanings")}</div></div>
     <div class="stat"><div class="num">${bnNum(c.writing)}+${bnNum(c.speaking)}</div><div class="lbl">${L("Writing prompt ও Speaking topic, model উত্তরসহ","Writing prompts & Speaking topics with models")}</div></div>
@@ -218,6 +229,7 @@ function pageHome(){
     <a class="card" href="#/roadmap"><h3>🗺️ ${L("রোডম্যাপ ও ১২ সপ্তাহের পরিকল্পনা","Roadmap & 12-week plan")}</h3><p class="muted">${L("Foundation থেকে Band 8 — ধাপে ধাপে, বাস্তবসম্মত প্রত্যাশাসহ।","Foundation to Band 8, step by step, with honest expectations.")}</p></a>
     <a class="card" href="#/lessons"><h3>🎓 ${L("চার module-এর lesson","Lessons for all four modules")}</h3><p class="muted">${L("প্রতিটি question type-এর কৌশল, সাধারণ ভুল, band ব্যাখ্যা।","Strategy for every question type, common mistakes, band explanations.")}</p></a>
     <a class="card" href="#/library"><h3>📚 ${L("প্র্যাকটিস লাইব্রেরি","Practice library")}</h3><p class="muted">${L("সব practice এক জায়গায়, খোঁজা ও filterসহ।","All practice in one place, with search and filters.")}</p></a>
+    <a class="card" href="#/papers"><h3>📝 ${L("আগের প্রশ্নপত্র সমাধান","Solved question papers")}</h3><p class="muted">${L("Past-paper ধাঁচের পূর্ণ প্রশ্নপত্র — নিজে solve করুন বা ধাপে ধাপে solution দেখুন, ফাঁদ ও paraphraseসহ।","Past-paper style full papers — solve them yourself or study the step-by-step solutions, with traps and paraphrases.")}</p></a>
     <a class="card" href="#/calculator"><h3>🧮 ${L("Band হিসাবযন্ত্র","Band calculator")}</h3><p class="muted">${L("চার module-এর band থেকে overall band, আসল rounding নিয়মে।","Overall band from four module bands, with the real rounding rule.")}</p></a>
   </div>
   ${hist.length?`<h2>${L("সাম্প্রতিক ফলাফল","Recent results")}</h2><div class="card">${hist.map(h=>`
@@ -247,7 +259,7 @@ function pageLessons(){
   const mods=["listening","reading","writing","speaking"];
   return `<h1>🎓 ${L("Lesson: চার module-এর কৌশল","Lessons: strategy for all four modules")}</h1>
   <div class="grid2">${mods.map(m=>{const d=window.DATA_LESSONS[m][LANG];
-    return `<a class="card" href="#/lessons/${m}"><h3>${window.DATA_LESSONS[m].icon} ${esc(d.title)}</h3><p class="muted">${esc(d.overview.slice(0,180))}…</p></a>`;}).join("")}</div>
+    return `<a class="card" href="#/lessons/${m}"><h3>${window.DATA_LESSONS[m].icon} ${esc(d.title)}</h3><p class="muted">${esc(d.overview.slice(0,180))}…</p><span class="tag">${L(bnNum(d.types.length)+"টি lesson",d.types.length+" lessons")}</span></a>`;}).join("")}</div>
   <div class="card"><h3>${L("Band descriptor সহজ ভাষায়","Band descriptors in plain language")}</h3>
   <div class="table-wrap"><table><tr><th>Band</th><th>${L("অর্থ","Meaning")}</th></tr>
   ${window.DATA_BANDS.map(b=>`<tr><td><strong>${esc(b.band)}</strong></td><td>${esc(b[LANG])}</td></tr>`).join("")}</table></div></div>`;
@@ -258,7 +270,7 @@ function pageLessonModule(m){
   const practiceLink={listening:"#/listening",reading:"#/reading",writing:"#/writing",speaking:"#/speaking"}[m];
   return `<p><a href="#/lessons">← ${L("সব lesson","All lessons")}</a></p>
   <h1>${mod.icon} ${esc(d.title)}</h1><p>${esc(d.overview)}</p>
-  <h2>${L("Question type ধরে কৌশল","Strategy by question type")}</h2>
+  <h2>${L("Question type ধরে কৌশল","Strategy by question type")} (${L(bnNum(d.types.length)+"টি lesson",d.types.length+" lessons")})</h2>
   ${d.types.map(t=>`<div class="card" style="margin:12px 0"><h3>${esc(t[0])}</h3><p>${esc(t[1])}</p></div>`).join("")}
   <h2>${L("সাধারণ ভুল","Common mistakes")}</h2>
   <div class="card"><ul class="tight">${d.mistakes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
@@ -383,13 +395,13 @@ function wireGrammarDetail(id){
 
 /* ---------- listening / reading practice ---------- */
 function setCard(kind,set){
-  const mock=isMockId(set.id);
+  const mock=isMockId(set.id),paper=isPaperId(set.id);
   const label=kind==="listening"
     ?`${L("Section","Section")} ${bnNum(set.part)} · ${bnNum(set.questions.length)} ${L("প্রশ্ন","questions")}`
     :`${esc(set.topic||"")} · ${bnNum(set.questions.length)} ${L("প্রশ্ন","questions")} · ${esc(set.level||"")}`;
   return `<a class="card" href="#/${kind}/${set.id}"><h3>${esc(set.title)}</h3>
     <p class="muted small">${label}</p>
-    <span class="tag ${mock?"":"grey"}">${mock?L("Mock-এর অংশ — আলাদাভাবেও করা যাবে","Part of a mock — also playable alone"):L("Practice","Practice")}</span>
+    <span class="tag ${mock||paper?"":"grey"}">${paper?L("Solved Paper-এর অংশ — solutionসহ","Part of a solved paper — with solutions"):mock?L("Mock-এর অংশ — আলাদাভাবেও করা যাবে","Part of a mock — also playable alone"):L("Practice","Practice")}</span>
     ${store.done[kind+"-"+set.id]?`<span class="tag">✓ ${L("সম্পন্ন","done")}</span>`:""}</a>`;
 }
 function pageListeningList(){
@@ -660,7 +672,7 @@ function pageSpeakingDetail(id){
 function pageMocks(){
   return `<h1>🏆 ${L("পূর্ণ Mock Exam","Full mock exams")}</h1>
   <p class="muted">${L("আসল ফরম্যাটে: Listening ৪ section / ৪০ প্রশ্ন → Reading ৩ passage / ৪০ প্রশ্ন (৬০ মিনিট) → Writing ২ task (৬০ মিনিট) → Speaking ৩ part। শেষে Listening/Reading-এর আনুমানিক band এবং Writing/Speaking-এ নিজের দেওয়া band থেকে overall band হিসাব হবে।","In the real format: Listening 4 sections / 40 questions → Reading 3 passages / 40 questions (60 min) → Writing 2 tasks (60 min) → Speaking 3 parts. At the end you get estimated Listening/Reading bands and an overall band using your self-assessed Writing/Speaking bands.")}</p>
-  <div class="grid">${[1,2,3].map(n=>{
+  <div class="grid">${Array.from({length:MOCK_COUNT},(_,i)=>i+1).map(n=>{
     const done=store.history.filter(h=>h.type==="mock"&&h.title.includes("Mock "+n)).length;
     return `<div class="card"><h3>Mock ${bnNum(n)}</h3>
     <p class="muted small">${L("Listening ৪০ + Reading ৪০ প্রশ্ন, Writing ২ task, Speaking ৩ part","Listening 40 + Reading 40 questions, Writing 2 tasks, Speaking 3 parts")}
@@ -866,6 +878,106 @@ function wireMock(n){
   };
 }
 
+
+/* ---------- solved question papers ---------- */
+const OFFICIAL_LINKS=[
+ ["IELTS.org — Academic sample test questions","https://www.ielts.org/take-a-test/preparation-resources/sample-test-questions/academic-test"],
+ ["British Council — free IELTS practice & mock tests","https://takeielts.britishcouncil.org/en-gb/prepare/ielts-free-practice-mock-tests"],
+ ["British Council — free Listening practice","https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests/academic/listening"],
+ ["British Council — free Academic Reading practice","https://takeielts.britishcouncil.org/prepare/ielts-free-practice-mock-tests/academic/reading"],
+ ["IDP IELTS Bangladesh — free mock test resources","https://ielts.idp.com/bangladesh/prepare/mock-test"],
+ ["IDP IELTS — Academic practice tests with answers","https://ielts.idp.com/mauritius/prepare/ielts-academic-practice-test"]
+];
+function officialLinksHTML(){
+  return `<div class="card" style="margin-top:18px"><h3>🔗 ${L("অফিসিয়াল ফ্রি sample test","Official free sample tests")}</h3>
+  <p class="muted small">${L("আসল অফিসিয়াল নমুনা প্রশ্ন ফ্রিতে অনুশীলন করতে IELTS-এর মালিকদের নিজস্ব সাইটগুলো ব্যবহার করুন:","Practise genuine official sample questions free on the IELTS owners' own sites:")}</p>
+  <ul class="tight">${OFFICIAL_LINKS.map(x=>`<li><a href="${x[1]}" target="_blank" rel="noopener">${esc(x[0])}</a></li>`).join("")}</ul></div>`;
+}
+function pagePapers(){
+  return `<h1>📝 ${L("আগের প্রশ্নপত্র সমাধান (Solved Question Papers)","Solved question papers")}</h1>
+  <p class="muted">${L("প্রতিটি প্রশ্নপত্র পূর্ণ পরীক্ষার ফরম্যাটে: Listening ৪ section / ৪০ প্রশ্ন, Reading ৩ passage / ৪০ প্রশ্ন, Writing ২ task, Speaking ৩ part। দুইভাবে ব্যবহার করুন — আগে নিজে solve করে score দেখুন, অথবা ধাপে ধাপে solution পড়ুন: প্রতিটি উত্তরের ব্যাখ্যা, ফাঁদ ও keyword-paraphraseসহ।","Each paper follows the full test format: Listening 4 sections / 40 questions, Reading 3 passages / 40 questions, Writing 2 tasks, Speaking 3 parts. Use them two ways — solve first and see your score, or study the step-by-step solutions with explanations, traps and keyword paraphrases.")}</p>
+  <div class="notice plain"><strong>${L("সৎ কথা:","Honest note:")}</strong> ${L("আসল Cambridge past paper-এর প্রশ্ন কপিরাইটযুক্ত, তাই এগুলো হুবহু আগের প্রশ্ন নয় — আগের প্রশ্নপত্রের ফরম্যাট, কাঠিন্য ও question type অনুযায়ী মৌলিকভাবে লেখা প্রশ্নপত্র। আসল অফিসিয়াল নমুনা প্রশ্নের লিংক নিচে দেওয়া আছে।","Real Cambridge past-paper questions are copyrighted, so these are not copies of actual past papers — they are original papers written in the same format, difficulty and question types. Links to genuine official sample questions are below.")}</div>
+  <div class="grid">${Array.from({length:PAPER_COUNT},(_,i)=>i+1).map(n=>{
+    const done=store.history.filter(h=>h.type==="paper"&&h.title.includes("Paper "+n)).length;
+    const lt=paperListening(n).map(x=>x.title).join(" · "),rt=paperReading(n).map(x=>x.title).join(" · ");
+    return `<div class="card"><h3>${L("প্রশ্নপত্র","Question Paper")} ${bnNum(n)}</h3>
+    <p class="muted small">🎧 ${esc(lt)}<br>📖 ${esc(rt)}
+    ${done?`<br>✓ ${L("আগে solve করেছেন","Solved before")} ${bnNum(done)} ${L("বার","time(s)")}`:""}</p>
+    <p><a class="btn" href="#/paper/${n}/solve">${L("নিজে solve করুন","Solve it yourself")}</a>
+    <a class="btn ghost" href="#/paper/${n}/solution">${L("Solution দেখুন","View solutions")}</a></p></div>`;}).join("")}</div>
+  ${officialLinksHTML()}`;
+}
+function solutionQuestionHTML(q,i){
+  const explain=LANG==="bn"?(q.explain_bn||""):(q.explain_en||"");
+  const trap=LANG==="bn"?(q.trap_bn||""):(q.trap_en||"");
+  return `<details class="qcard"><summary style="cursor:pointer"><span class="qno">${bnNum(i+1)}.</span> ${esc(q.q)}
+    — <strong>${L("উত্তর","Answer")}: ${esc(q.answer)}</strong></summary>
+    <div class="explain" style="margin-top:10px"><div>${esc(explain)}</div>
+    ${q.keyword?`<div class="small" style="margin-top:6px">🔑 ${L("মূল শব্দ ও paraphrase","Keyword & paraphrase")}: <span class="en">${esc(q.keyword)}</span></div>`:""}
+    ${trap?`<div class="small" style="margin-top:4px">⚠️ ${L("ফাঁদ","Trap")}: ${esc(trap)}</div>`:""}</div></details>`;
+}
+function pagePaper(n,mode){
+  const lSets=paperListening(n),rSets=paperReading(n),wTasks=paperWriting(n),sParts=paperSpeaking(n);
+  if(!lSets.length||!rSets.length)return pagePapers();
+  const sol=mode==="solution";
+  let lq=0,rq=0;
+  return `<p><a href="#/papers">← ${L("সব প্রশ্নপত্র","All question papers")}</a></p>
+  <h1>📝 ${L("প্রশ্নপত্র","Question Paper")} ${bnNum(n)} — ${sol?L("ধাপে ধাপে Solution","Step-by-step solutions"):L("নিজে Solve করুন","Solve it yourself")}</h1>
+  <p><a class="btn ${sol?"ghost":""}" href="#/paper/${n}/solve">${L("Solve মোড","Solve mode")}</a>
+     <a class="btn ${sol?"":"ghost"}" href="#/paper/${n}/solution">${L("Solution মোড","Solution mode")}</a></p>
+  <p class="muted small">${sol?L("প্রতিটি প্রশ্নে ক্লিক করলে উত্তর, ব্যাখ্যা, ফাঁদ ও paraphrase খুলবে। আগে নিজে ভেবে তারপর খুলুন।","Click each question to reveal the answer, explanation, trap and paraphrase. Think first, then open.")
+    :L("সময় ধরে করুন: Listening একবার শুনুন, Reading ৬০ মিনিট। শেষে জমা দিলে score ও প্রতিটি উত্তরের ব্যাখ্যা পাবেন।","Work against the clock: listen once, give Reading 60 minutes. Submit at the end for your score and explanations.")}</p>
+  <form id="paper-form">
+  <h2>🎧 Listening — ${bnNum(40)} ${L("প্রশ্ন","questions")}</h2>
+  ${lSets.map((set,si)=>{const start=lq;lq+=set.questions.length;
+    const ctx=LANG==="bn"?(set.context_bn||""):(set.context_en||"");
+    return `<h3>${L("Section","Section")} ${bnNum(si+1)} · ${esc(set.title)}</h3><p class="muted">${esc(ctx)}</p>
+    ${audioBarHTML("paper"+si)}
+    ${sol?set.questions.map((q,i)=>solutionQuestionHTML(q,start+i)).join("")
+         :set.questions.map((q,i)=>questionHTML(q,start+i,"pp")).join("")}
+    <details style="margin:10px 0 18px"><summary style="cursor:pointer">Transcript</summary>
+    <div class="transcript">${esc(set.transcript)}</div></details>`;}).join("")}
+  <h2>📖 Reading — ${bnNum(40)} ${L("প্রশ্ন","questions")} · 60 ${L("মিনিট","minutes")}</h2>
+  ${sol?"":`<p>${L("বাকি সময়","Time left")}: <span class="timer" id="paper-timer">60:00</span></p>`}
+  ${rSets.map((set,si)=>{const start=rq;rq+=set.questions.length;
+    return `<h3>${L("Passage","Passage")} ${bnNum(si+1)} · ${esc(set.title)}</h3>${passageHTML(set)}
+    ${sol?set.questions.map((q,i)=>solutionQuestionHTML(q,start+i)).join("")
+         :set.questions.map((q,i)=>questionHTML(q,start+i,"pp")).join("")}`;}).join("")}
+  ${sol?"":`<p><button type="submit" class="btn">${L("Listening + Reading জমা দিন ও score দেখুন","Submit Listening + Reading and see score")}</button></p>
+  <div id="paper-result"></div>`}
+  </form>
+  <h2>✍️ Writing — Task 1 + Task 2</h2>
+  ${wTasks.map((w,i)=>`<h3>Task ${bnNum(i+1)}</h3>${writingEditorHTML(w,"pw"+i)}`).join("")}
+  <h2>🗣️ Speaking — Part 1, 2, 3</h2>
+  ${sParts.map((s,i)=>`<h3>Part ${bnNum(s.part)} · ${esc(s.topic)}</h3>${speakingHTML(s,"ps"+i)}`).join("")}
+  ${officialLinksHTML()}`;
+}
+function wirePaper(n,mode){
+  const lSets=paperListening(n),rSets=paperReading(n);
+  lSets.forEach((set,si)=>wireTTS("paper"+si,set.transcript));
+  paperWriting(n).forEach((w,i)=>wireWritingEditor(w,"pw"+i));
+  paperSpeaking(n).forEach((s,i)=>wireSpeaking(s,"ps"+i));
+  if(mode==="solution")return;
+  const el=$("#paper-timer");
+  if(el)startCountdown(el,3600,()=>{const r=$("#paper-result");
+    if(r&&!r.innerHTML)r.innerHTML=`<div class="notice">${L("Reading-এর সময় শেষ! এখন জমা দিন।","Reading time is up! Submit now.")}</div>`;});
+  const form=$("#paper-form");if(!form)return;
+  form.onsubmit=e=>{e.preventDefault();
+    const ans=collectAnswers([...lSets,...rSets],"pp");
+    const ls=scoreSets(lSets,ans),rs=scoreSets(rSets,ans);
+    revealAnswers([...lSets,...rSets],ans,"pp");
+    const lb=rawToBand(ls.score,"listening"),rb=rawToBand(rs.score,"reading");
+    $("#paper-result").innerHTML=`<div class="score-banner">
+      <div class="big">🎧 ${bnNum(ls.score)}/40 · 📖 ${bnNum(rs.score)}/40</div>
+      <p>Listening ${L("আনুমানিক Band","approx. Band")} <strong>${fmtBand(lb)}</strong> ·
+         Reading ${L("আনুমানিক Band","approx. Band")} <strong>${fmtBand(rb)}</strong></p>
+      <p class="small muted">${L("ওপরে প্রতিটি প্রশ্নের ব্যাখ্যা, ফাঁদ ও paraphrase দেখুন। Writing/Speaking-এর model ও নমুনা নিচে আছে।","Review each explanation, trap and paraphrase above. Writing models and Speaking samples are below.")}</p></div>`;
+    $("#paper-result").scrollIntoView({behavior:"smooth"});
+    store.done["paper-"+n]=true;
+    addHistory("paper",`Solved Question Paper ${n}`,ls.score+rs.score,80,Math.round((lb+rb)/2*2)/2);
+  };
+}
+
 /* ---------- calculator / library / references ---------- */
 function pageCalculator(){
   const opts=[0,1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9];
@@ -898,7 +1010,8 @@ function wireCalculator(){
 let libState={q:"",filter:"all"};
 function pageLibrary(){
   const filters=[["all",L("সব","All")],["listening","🎧 Listening"],["reading","📖 Reading"],
-    ["writing","✍️ Writing"],["speaking","🗣️ Speaking"],["mock",L("🏆 পূর্ণ Mock","🏆 Full mocks")]];
+    ["writing","✍️ Writing"],["speaking","🗣️ Speaking"],["mock",L("🏆 পূর্ণ Mock","🏆 Full mocks")],
+    ["paper",L("📝 সমাধানসহ প্রশ্নপত্র","📝 Solved papers")]];
   return `<h1>📚 ${L("প্র্যাকটিস লাইব্রেরি","Practice library")}</h1>
   <p class="muted">${L("সব practice ও mock এক জায়গায় — সব ফ্রি, সীমাহীন, লগইন ছাড়া।","All practice and mocks in one place — all free, unlimited, no login.")}</p>
   <div class="toolbar"><input type="search" id="lib-q" placeholder="${L("খুঁজুন…","Search…")}" value="${esc(libState.q)}"></div>
@@ -909,12 +1022,15 @@ function renderLibrary(){
   const body=$("#lib-body");if(!body)return;
   const q=libState.q.trim().toLowerCase(),f=libState.filter;
   const items=[];
-  if(f==="all"||f==="mock")[1,2,3].forEach(n=>items.push({href:`#/mock/${n}`,title:`🏆 Full Mock Exam ${n}`,
+  if(f==="all"||f==="mock")Array.from({length:MOCK_COUNT},(_,i)=>i+1).forEach(n=>items.push({href:`#/mock/${n}`,title:`🏆 Full Mock Exam ${n}`,
     sub:L("Listening ৪০ + Reading ৪০ + Writing ২ + Speaking ৩","Listening 40 + Reading 40 + Writing 2 + Speaking 3")}));
+  if(f==="all"||f==="paper")Array.from({length:PAPER_COUNT},(_,i)=>i+1).forEach(n=>items.push({href:`#/paper/${n}`,
+    title:`📝 ${L("সমাধানসহ প্রশ্নপত্র","Solved Question Paper")} ${n}`,
+    sub:L("নিজে solve বা ধাপে ধাপে solution — Listening ৪০ + Reading ৪০ + Writing ২ + Speaking ৩","Solve it or study step-by-step solutions — Listening 40 + Reading 40 + Writing 2 + Speaking 3")}));
   if(f==="all"||f==="listening")LISTENING.forEach(s=>items.push({href:`#/listening/${s.id}`,
-    title:`🎧 ${s.title}`,sub:`Section ${s.part} · ${s.questions.length} questions${isMockId(s.id)?" · Mock":""}`}));
+    title:`🎧 ${s.title}`,sub:`Section ${s.part} · ${s.questions.length} questions${isMockId(s.id)?" · Mock":isPaperId(s.id)?" · Solved Paper":""}`}));
   if(f==="all"||f==="reading")READING.forEach(s=>items.push({href:`#/reading/${s.id}`,
-    title:`📖 ${s.title}`,sub:`${s.topic||""} · ${s.questions.length} questions${isMockId(s.id)?" · Mock":""}`}));
+    title:`📖 ${s.title}`,sub:`${s.topic||""} · ${s.questions.length} questions${isMockId(s.id)?" · Mock":isPaperId(s.id)?" · Solved Paper":""}`}));
   if(f==="all"||f==="writing")WRITING.forEach(w=>items.push({href:`#/writing/${w.id}`,
     title:`✍️ ${writingKindLabel(w)} — ${w.type||""}`,sub:w.prompt.slice(0,110)+"…"}));
   if(f==="all"||f==="speaking")SPEAKING.forEach(s=>items.push({href:`#/speaking/${s.id}`,
@@ -979,8 +1095,12 @@ function route(){
   else if(parts[0]==="speaking"&&parts[1]){html=pageSpeakingDetail(parts[1]);
     const s=SPEAKING.find(x=>x.id===parts[1]);wire=()=>s&&wireSpeaking(s,"sp");}
   else if(parts[0]==="speaking"){html=pageSpeakingList();}
+  else if(parts[0]==="papers"){html=pagePapers();}
+  else if(parts[0]==="paper"&&parts[1]){const n=parseInt(parts[1],10)||1;
+    const mode=parts[2]==="solution"?"solution":"solve";
+    html=pagePaper(n,mode);wire=()=>wirePaper(n,mode);}
   else if(parts[0]==="mocks"){html=pageMocks();}
-  else if(parts[0]==="mock"&&parts[1]){const n=parseInt(parts[1],10)||1;html=pageMock(n);wire=()=>wireMock(n);}
+  else if(parts[0]==="mock"&&parts[1]){const n=Math.min(MOCK_COUNT,Math.max(1,parseInt(parts[1],10)||1));html=pageMock(n);wire=()=>wireMock(n);}
   else if(parts[0]==="calculator"){html=pageCalculator();wire=wireCalculator;}
   else if(parts[0]==="library"){html=pageLibrary();wire=wireLibrary;}
   else if(parts[0]==="references"){html=pageReferences();}
