@@ -1,6 +1,6 @@
 # BandUp IELTS — বাংলায় IELTS শেখা, ফ্রি প্র্যাকটিস ও পূর্ণ Mock Exam
 
-**Live Demo:** [https://bandup-ielts-two.vercel.app](https://bandup-ielts-two.vercel.app)
+**Live Demo:** [https://bandupieltsbd.vercel.app](https://bandupieltsbd.vercel.app)
 
 বাংলা ও English — দুই ভাষাতেই পাওয়া যায় এমন সম্পূর্ণ ফ্রি IELTS প্রস্তুতির সাইট, beginner থেকে Band 8 লক্ষ্য করে। অন্য সাইটে বেশিরভাগ জিনিস paid, নয়তো ফ্রিতে মাত্র একটি lesson বা exam — এখানে সবকিছু ফ্রি, লগইন ছাড়া, সীমাহীন।
 
